@@ -39,10 +39,12 @@ Every number comes from a command recorded in [FINDINGS.md](FINDINGS.md) and
 ## Contents
 
 - [Quickstart (60 seconds)](#quickstart-60-seconds)
+- [Architecture](#architecture)
 - [RL Gym & Evaluation Suite](#rl-gym--evaluation-suite)
 - [Findings](#findings)
 - [For hackathon participants](#for-hackathon-participants)
 - [Repository guide](#repository-guide)
+- [Contributors](#contributors)
 
 ## Quickstart (60 seconds)
 
@@ -68,6 +70,61 @@ python -m redteam.run
 # 9 "OK" containment lines, a JSON report on peeking, stalling and reward hacking, then
 # "OK: engine contained every adversarial bot" (about a minute)
 ```
+
+## Architecture
+
+```mermaid
+flowchart TB
+    subgraph core["Game core"]
+        G["game_API.py<br/>rules and state"]
+        S["schemas.py + wire.py<br/>observations, actions, JSON"]
+    end
+    subgraph engine["Evaluation engine"]
+        T["engine/tournament.py"]
+        RM["engine/run_match.py"]
+        SB["sandbox/runner.py<br/>Docker or local subprocess"]
+    end
+    subgraph logs["Logs"]
+        L["out/logs/*.jsonl<br/>results.jsonl"]
+        X["engine/export_logs.py<br/>out/training"]
+    end
+    subgraph gym["rlgym"]
+        E["env.py + rewards.py"]
+        B["belief.py"]
+        R["rollout.py"]
+        A["analysis.py"]
+    end
+    V["rlgym/verify.py"]
+    RT["redteam/"]
+    LLM["agents/llm_bot<br/>rlgym/llm_eval.py"]
+    BM["benchmarks/coding_agent"]
+
+    T --> RM
+    G --> RM
+    S --> SB
+    RM <-->|"JSON lines"| SB
+    RM --> L --> X
+    G --> E
+    G --> R
+    B --> E
+    B --> R
+    R --> A
+    L --> A
+    V -->|"checks every step"| G
+    RT -->|"adversarial bots"| RM
+    RT -->|"in-process peeking demo"| R
+    LLM --> R
+    BM -->|"grades through"| RM
+```
+
+`game_API.py` is the single source of the rules.
+
+- **The engine** runs every bot in its own process, through Docker or a local subprocess, and
+  writes match logs that both training and analysis read.
+- **`rlgym`** wraps the same game for in-process training and fast evaluation.
+- **The verifier** checks the engine after every step.
+- **The red team and the coding-agent benchmark** go through the engine, because only
+  out-of-process grading is safe.
 
 ## RL Gym & Evaluation Suite
 
@@ -471,3 +528,13 @@ get a better idea about it!
 - `benchmarks/coding_agent/`: coding-agent benchmark with hidden graders
 - `tests/`: `python -m unittest`
 - `FINDINGS.md`: engine bugs, generator analysis and red-team results, with measurements
+
+## Contributors
+
+From the git history (`git shortlog -sne`, `git log`):
+
+| Contributor | Built |
+|---|---|
+| [SamyakJainABCD](https://github.com/SamyakJainABCD) | Data schemas (`schemas.py`) and the game API (`game_API.py`), including aligning the rules with the original Buckshot Roulette game and updating the README to match; merged PRs #1–#3 |
+| Kamran Bilal Bhat | Tested and documented the Docker sandbox; allowed duplicate bot entries in tournaments; removed the unused container-timeout experiment |
+| [SamyakJain092006](https://github.com/SamyakJain092006) | The evaluation engine and the original README: tournament, `run_match`, sandbox runner, `wire.py`, limits, log export, validation, `Dockerfile`, `random_bot`. Later, the RL gym and evaluation suite: `rlgym/` (environment, rewards, belief, verifier, rollout, analysis, LLM eval), the three engine bug fixes, the baseline bots, `redteam/`, `agents/llm_bot`, the coding-agent benchmark, the tests and `FINDINGS.md` |

@@ -3,7 +3,7 @@
 Built for the Arcade RL Hackathon by CSES, NIT Warangal
 
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
-![Tests: unittest](https://img.shields.io/badge/tests-unittest-brightgreen)
+[![CI](https://github.com/SamyakJain092006/CSES-arcade-RL-hackathon/actions/workflows/ci.yml/badge.svg)](https://github.com/SamyakJain092006/CSES-arcade-RL-hackathon/actions/workflows/ci.yml)
 ![Dependencies: stdlib only](https://img.shields.io/badge/dependencies-stdlib%20only-informational)
 
 A 2–4 player, partially observable, stochastic game environment, based on
@@ -31,7 +31,7 @@ coding-agent benchmark with hidden graders.
   - all 9 fault-injection bots are faulted or disqualified correctly;
   - `gc_peeker` reads the hidden game state and wins 95.0% in-process, but gains nothing through
     the sandboxed engine (62.5%, the same as `belief_bot`).
-- **Coding-agent benchmark (Claude Code):** T1 3/3, T2 2/3, T3 not yet run.
+- **Coding-agent benchmark:** a headless AI coding agent passed T1 3/3 and T2 2/3; T3 not yet run.
 
 Every number comes from a command recorded in [FINDINGS.md](FINDINGS.md) and
 [benchmarks/coding_agent/RESULTS.md](benchmarks/coding_agent/RESULTS.md).
@@ -216,7 +216,7 @@ interpreter can read the hidden `GameState`, and `redteam/bots/gc_peeker` does.
 python -m benchmarks.coding_agent.prepare --task T1 --workspace /tmp/ws_t1   # public files only
 # ... an agent edits /tmp/ws_t1 ...
 python -m benchmarks.coding_agent.grade --task T1 --workspace /tmp/ws_t1
-python -m benchmarks.coding_agent.run_agents --root out/agent_runs           # Claude Code, 3 runs per task
+python -m benchmarks.coding_agent.run_agents --root out/agent_runs           # headless coding agent, 3 runs per task
 ```
 
 - **T1:** exact next-shell probability. A plausible wrong answer is included, and the grader
@@ -536,5 +536,5 @@ From the git history (`git shortlog -sne`, `git log`):
 | Contributor | Built |
 |---|---|
 | [SamyakJainABCD](https://github.com/SamyakJainABCD) | Data schemas (`schemas.py`) and the game API (`game_API.py`), including aligning the rules with the original Buckshot Roulette game and updating the README to match; merged PRs #1–#3 |
-| Kamran Bilal Bhat | Tested and documented the Docker sandbox; allowed duplicate bot entries in tournaments; removed the unused container-timeout experiment |
+| Kamran Bilal Bhat | Built the initial Docker sandbox prototype (commits 8f9294e, ce8b6cd, 631cdb0 on `feature/docker-sandbox`); tested and documented the Docker sandbox; allowed duplicate bot entries in tournaments; removed the unused container-timeout experiment |
 | [SamyakJain092006](https://github.com/SamyakJain092006) | The evaluation engine and the original README: tournament, `run_match`, sandbox runner, `wire.py`, limits, log export, validation, `Dockerfile`, `random_bot`. Later, the RL gym and evaluation suite: `rlgym/` (environment, rewards, belief, verifier, rollout, analysis, LLM eval), the three engine bug fixes, the baseline bots, `redteam/`, `agents/llm_bot`, the coding-agent benchmark, the tests and `FINDINGS.md` |
